@@ -1,0 +1,82 @@
+diff --git a/mattergen/evaluation/utils/relaxation.py b/mattergen/evaluation/utils/relaxation.py
+index 66de890..8482993 100644
+--- a/mattergen/evaluation/utils/relaxation.py
++++ b/mattergen/evaluation/utils/relaxation.py
+@@ -1,6 +1,10 @@
++# [STEERING PATCH] This file diverges from upstream microsoft/mattergen — see docs/PATCHES.md and patches/
+ # Copyright (c) Microsoft Corporation.
+ # Licensed under the MIT License.
+ 
++import json
++from pathlib import Path
++
+ import numpy as np
+ from ase import Atoms
+ from ase.io import write
+@@ -15,6 +19,8 @@ from mattergen.common.utils.globals import get_device
+ logger = get_logger()
+ logger.level("ERROR")
+ 
++_MATTERSIM_MAX_Z = 94  # M3GNet embedding table covers Z=0..94 (one-hot size 95)
++
+ 
+ def relax_atoms(
+     atoms: list[Atoms], device: str = str(get_device()), potential_load_path: str = None, output_path: str | None = None, **kwargs
+@@ -36,12 +42,52 @@ def relax_structures(
+     structures: Structure | list[Structure],
+     device: str = str(get_device()),
+     potential_load_path: str = None,
+-    output_path : str | None = None,
++    output_path: str | None = None,
+     **kwargs
+ ) -> tuple[list[Structure], np.ndarray]:
+     if isinstance(structures, Structure):
+         structures = [structures]
+-    atoms = [AseAtomsAdaptor.get_atoms(s) for s in structures]
+-    relaxed_atoms, total_energies = relax_atoms(atoms, device=device, potential_load_path=potential_load_path, output_path=output_path, **kwargs)
+-    relaxed_structures = [AseAtomsAdaptor.get_structure(a) for a in relaxed_atoms]
+-    return relaxed_structures, total_energies
++
++    n_total = len(structures)
++    valid_mask = [max(s.atomic_numbers) <= _MATTERSIM_MAX_Z for s in structures]
++    n_invalid = sum(not ok for ok in valid_mask)
++    if n_invalid:
++        logger.warning(
++            f"Skipping {n_invalid}/{n_total} structure(s) with elements Z > {_MATTERSIM_MAX_Z} "
++            "(outside MatterSim M3GNet's supported range). Returned unrelaxed with NaN energy."
++        )
++
++    valid_structs = [s for s, ok in zip(structures, valid_mask) if ok]
++    atoms = [AseAtomsAdaptor.get_atoms(s) for s in valid_structs]
++    relaxed_valid_atoms, valid_energies = relax_atoms(
++        atoms, device=device, potential_load_path=potential_load_path, output_path=output_path, **kwargs
++    )
++
++    # Reconstruct full-length output; filtered structures pass through unrelaxed with NaN energy
++    relaxed_structures: list[Structure] = []
++    energies = np.full(n_total, np.nan)
++    valid_iter = iter(zip(relaxed_valid_atoms, valid_energies))
++    for i, (s, ok) in enumerate(zip(structures, valid_mask)):
++        if ok:
++            r_atoms, e = next(valid_iter)
++            relaxed_structures.append(AseAtomsAdaptor.get_structure(r_atoms))
++            energies[i] = e
++        else:
++            relaxed_structures.append(s)
++
++    n_relaxed = n_total - n_invalid
++    logger.info(f"Relaxation complete: {n_relaxed}/{n_total} structures ({100 * n_relaxed / n_total:.1f}%)")
++
++    if output_path is not None:
++        stats = {
++            "n_total": n_total,
++            "n_z_filtered": n_invalid,
++            "n_relaxed": n_relaxed,
++            "relaxation_yield": n_relaxed / n_total if n_total > 0 else None,
++        }
++        Path(output_path).parent.mkdir(parents=True, exist_ok=True)
++        (Path(output_path).parent / "relaxation_stats.json").write_text(
++            json.dumps(stats, indent=2)
++        )
++
++    return relaxed_structures, energies

@@ -1,0 +1,53 @@
+diff --git a/mattergen/common/gemnet/gemnet.py b/mattergen/common/gemnet/gemnet.py
+index 0e500ad..f24ae0d 100644
+--- a/mattergen/common/gemnet/gemnet.py
++++ b/mattergen/common/gemnet/gemnet.py
+@@ -1,3 +1,4 @@
++# [STEERING PATCH] This file diverges from upstream microsoft/mattergen — see docs/PATCHES.md and patches/
+ """
+ Copyright (c) Facebook, Inc. and its affiliates.
+ Copyright (c) Microsoft Corporation.
+@@ -688,6 +689,13 @@ class GemNetT(torch.nn.Module):
+         m = torch.cat([m, cosines], dim=-1)
+         m = self.angle_edge_emb(m)
+ 
++        # Optional capture of internal features for the band-gap predictor ablation
++        # (rich input: multi-layer node embeddings + edge features). Guarded flag —
++        # zero effect on normal runs. `_h_layers` starts with the post-embedding h
++        # (layer 0), then each interaction block appends its updated h below.
++        _capture_internals = getattr(self, "_capture_internals", False)
++        _h_layers = [h] if _capture_internals else None
++
+         rbf3 = self.mlp_rbf3(rbf)
+         cbf3 = self.mlp_cbf3(rad_cbf3, cbf3, id3_ca, id3_ragged_idx)
+ 
+@@ -726,6 +734,9 @@ class GemNetT(torch.nn.Module):
+                 idx_t=idx_t,
+             )  # (nAtoms, emb_size_atom), (nEdges, emb_size_edge)
+ 
++            if _capture_internals:
++                _h_layers.append(h)
++
+             E, F = self.out_blocks[i + 1](h, m, rbf_out, idx_t)
+             # (nAtoms, num_targets), (nEdges, num_targets)
+             F_st += F
+@@ -750,6 +761,19 @@ class GemNetT(torch.nn.Module):
+             E_t, batch, dim=0, dim_size=nMolecules, reduce="sum"
+         )  # (nMolecules, num_targets)
+ 
++        # Stash captured internals for the predictor ablation (guarded; see above).
++        # h_layers: (N_atoms, L, emb_size_atom) with L = num_blocks + 1 (layer 0 =
++        # post-embedding). m: (N_edges, emb_size_edge). idx_s/idx_t: (N_edges,) the
++        # source/target atom index per edge (for per-atom edge pooling).
++        if _capture_internals:
++            self._internals = {
++                "h_layers": torch.stack(_h_layers, dim=1).detach(),
++                "m": m.detach(),
++                "idx_s": idx_s.detach(),
++                "idx_t": idx_t.detach(),
++                "num_atoms": num_atoms.detach(),
++            }
++
+         # always output energy, forces and node embeddings
+         output = dict(energy=E_t, node_embeddings=h)
+ 

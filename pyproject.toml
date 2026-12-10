@@ -1,0 +1,15 @@
+[project]
+name = "fkremask"
+version = "0.1.0"
+description = "FK-ReMask: Feynman-Kac particle selection with atom re-masking for crystal diffusion models"
+requires-python = ">=3.10,<3.11"
+
+[project.scripts]
+steering-generate = "steering.cli.main:main"
+
+[tool.setuptools.packages.find]
+include = ["steering*"]
+
+[build-system]
+requires = ["setuptools<81"]
+build-backend = "setuptools.build_meta"

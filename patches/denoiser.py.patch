@@ -1,0 +1,18 @@
+diff --git a/mattergen/denoiser.py b/mattergen/denoiser.py
+index bb01970..2818875 100644
+--- a/mattergen/denoiser.py
++++ b/mattergen/denoiser.py
+@@ -1,3 +1,4 @@
++# [STEERING PATCH] This file diverges from upstream microsoft/mattergen — see docs/PATCHES.md and patches/
+ # Copyright (c) Microsoft Corporation.
+ # Licensed under the MIT License.
+ 
+@@ -268,7 +269,7 @@ class GemNetTDenoiser(ScoreModel):
+             training=self.training,
+             element_mask_func=self.element_mask_func,
+             x_input=x,
+-        )
++        ).replace(node_embeddings=output.node_embeddings)
+ 
+     @property
+     def cond_fields_model_was_trained_on(self) -> list[PropertySourceId]:

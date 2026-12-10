@@ -1,0 +1,21 @@
+diff --git a/mattergen/evaluation/metrics/structure.py b/mattergen/evaluation/metrics/structure.py
+index fa63be8..c2a9266 100644
+--- a/mattergen/evaluation/metrics/structure.py
++++ b/mattergen/evaluation/metrics/structure.py
+@@ -1,3 +1,4 @@
++# [STEERING PATCH] This file diverges from upstream microsoft/mattergen — see docs/PATCHES.md and patches/
+ # Copyright (c) Microsoft Corporation.
+ # Licensed under the MIT License.
+ 
+@@ -434,9 +435,8 @@ def is_smact_valid(structure: Structure) -> bool:
+     try:
+         return smact_validity(comp=elems, count=comps, use_pauling_test=True, include_alloys=True)
+     except TypeError:
+-        raise TypeError(
+-            f"SMACT validity checker failed. Check that all elements {structure.composition} present in the structure are also present in smact.element_dictionary()."
+-        )
++        # Element not in SMACT's database (e.g. Rn) — treat as SMACT-invalid
++        return False
+     # HOTFIX: decode error sometimes occurrs the first time the smact_validity function is called, but not after that
+     except UnicodeDecodeError:
+         return smact_validity(comp=elems, count=comps, use_pauling_test=True, include_alloys=True)

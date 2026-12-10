@@ -1,0 +1,146 @@
+{
+ "base_seed": 1,
+ "n": 512,
+ "k_max": 32,
+ "distribution": "ALEX_MP_20",
+ "checkpoint": "mattergen_base",
+ "key_fn": "blake2b-64",
+ "key_version": 1,
+ "mean_atoms": 9.23046875,
+ "sha16": {
+  "num_atoms": "0a0c088ff73fdf37",
+  "pos": "33fbfc48588fae79",
+  "cell": "d7d529204e8310cc"
+ },
+ "note": "Slot (i,j) is a pure function of (base_seed, i, j); any (n,k) agrees with any other on the overlap. Generated on CPU: CUDA RNG is not bitwise-stable. Valid only for this checkpoint's corruption parameters.",
+ "equivalent_checkpoints": {
+  "dft_band_gap": {
+   "verified_against": "mattergen_base",
+   "compared": "class name + every scalar attribute of each corruption",
+   "params": {
+    "atomic_numbers": [
+     "D3PMCorruption",
+     {
+      "offset": 1,
+      "N": 1000
+     }
+    ],
+    "cell": [
+     "LatticeVPSDE",
+     {
+      "_limit_info_key": "num_atoms",
+      "beta_0": 0.1,
+      "beta_1": 20,
+      "limit_density": 0.05771451654022283,
+      "limit_var_scaling_constant": 0.25
+     }
+    ],
+    "pos": [
+     "NumAtomsVarianceAdjustedWrappedVESDE",
+     {
+      "limit_info_key": "num_atoms",
+      "sigma_max": 5.0,
+      "sigma_min": 0.01,
+      "wrapping_boundary": 1.0
+     }
+    ]
+   }
+  },
+  "ml_bulk_modulus": {
+   "verified_against": "mattergen_base",
+   "compared": "class name + every scalar attribute of each corruption",
+   "params": {
+    "atomic_numbers": [
+     "D3PMCorruption",
+     {
+      "offset": 1,
+      "N": 1000
+     }
+    ],
+    "cell": [
+     "LatticeVPSDE",
+     {
+      "_limit_info_key": "num_atoms",
+      "beta_0": 0.1,
+      "beta_1": 20,
+      "limit_density": 0.05771451654022283,
+      "limit_var_scaling_constant": 0.25
+     }
+    ],
+    "pos": [
+     "NumAtomsVarianceAdjustedWrappedVESDE",
+     {
+      "limit_info_key": "num_atoms",
+      "sigma_max": 5.0,
+      "sigma_min": 0.01,
+      "wrapping_boundary": 1.0
+     }
+    ]
+   }
+  },
+  "dft_mag_density_hhi_score": {
+   "verified_against": "mattergen_base",
+   "compared": "class name + every scalar attribute of each corruption",
+   "params": {
+    "atomic_numbers": [
+     "D3PMCorruption",
+     {
+      "offset": 1,
+      "N": 1000
+     }
+    ],
+    "cell": [
+     "LatticeVPSDE",
+     {
+      "_limit_info_key": "num_atoms",
+      "beta_0": 0.1,
+      "beta_1": 20,
+      "limit_density": 0.05771451654022283,
+      "limit_var_scaling_constant": 0.25
+     }
+    ],
+    "pos": [
+     "NumAtomsVarianceAdjustedWrappedVESDE",
+     {
+      "limit_info_key": "num_atoms",
+      "sigma_max": 5.0,
+      "sigma_min": 0.01,
+      "wrapping_boundary": 1.0
+     }
+    ]
+   }
+  },
+  "chemical_system": {
+   "verified_against": "mattergen_base",
+   "compared": "class name + every scalar attribute of each corruption",
+   "params": {
+    "atomic_numbers": [
+     "D3PMCorruption",
+     {
+      "offset": 1,
+      "N": 1000
+     }
+    ],
+    "cell": [
+     "LatticeVPSDE",
+     {
+      "_limit_info_key": "num_atoms",
+      "beta_0": 0.1,
+      "beta_1": 20,
+      "limit_density": 0.05771451654022283,
+      "limit_var_scaling_constant": 0.25
+     }
+    ],
+    "pos": [
+     "NumAtomsVarianceAdjustedWrappedVESDE",
+     {
+      "limit_info_key": "num_atoms",
+      "sigma_max": 5.0,
+      "sigma_min": 0.01,
+      "wrapping_boundary": 1.0
+     }
+    ]
+   }
+  }
+ }
+}

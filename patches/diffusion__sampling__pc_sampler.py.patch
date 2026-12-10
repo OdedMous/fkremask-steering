@@ -1,0 +1,26 @@
+diff --git a/mattergen/diffusion/sampling/pc_sampler.py b/mattergen/diffusion/sampling/pc_sampler.py
+index 32a35fb..e044e9a 100644
+--- a/mattergen/diffusion/sampling/pc_sampler.py
++++ b/mattergen/diffusion/sampling/pc_sampler.py
+@@ -1,3 +1,4 @@
++# [STEERING PATCH] This file diverges from upstream microsoft/mattergen — see docs/PATCHES.md and patches/
+ # Copyright (c) Microsoft Corporation.
+ # Licensed under the MIT License.
+ 
+@@ -36,6 +37,7 @@ class PredictorCorrector(Generic[Diffusable]):
+         N: int,
+         eps_t: float = 1e-3,
+         max_t: float | None = None,
++        skip_discrete_n_check: bool = False,
+     ):
+         """
+         Args:
+@@ -61,7 +63,7 @@ class PredictorCorrector(Generic[Diffusable]):
+         ), "Must specify at least one predictor or corrector"
+         corrector_partials = corrector_partials or {}
+         predictor_partials = predictor_partials or {}
+-        if self._multi_corruption.discrete_corruptions:
++        if self._multi_corruption.discrete_corruptions and not skip_discrete_n_check:
+             # These all have property 'N' because they are D3PM type
+             assert set(c.N for c in self._multi_corruption.discrete_corruptions.values()) == {N}  # type: ignore
+ 
